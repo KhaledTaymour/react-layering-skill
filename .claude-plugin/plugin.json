@@ -1,0 +1,11 @@
+{
+  "name": "react-layering",
+  "version": "1.0.0",
+  "description": "Split React code into view / hook / domain-model / gateway layers: refactor busy components, plan new features, review PRs for mixed concerns. Knows when NOT to split.",
+  "author": { "name": "Khaled Taymour" },
+  "homepage": "https://github.com/KhaledTaymour/react-layering-skill",
+  "repository": "https://github.com/KhaledTaymour/react-layering-skill",
+  "license": "MIT",
+  "keywords": ["react", "architecture", "refactoring", "code-review", "tanstack-query", "typescript"],
+  "skills": "./skills/"
+}

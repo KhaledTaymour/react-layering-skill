@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "react-layering-skill",
+  "description": "Layered React architecture (view / hook / model / gateway) as a Claude Code skill.",
+  "owner": {
+    "name": "Khaled Taymour",
+    "url": "https://github.com/KhaledTaymour"
+  },
+  "plugins": [
+    {
+      "name": "react-layering",
+      "description": "Refactor, plan and review React code by layer: thin views, small hooks, pure models, one gateway per API.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

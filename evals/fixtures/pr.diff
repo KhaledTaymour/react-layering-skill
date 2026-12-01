@@ -1,0 +1,66 @@
+diff --git a/src/features/tickets/TicketBadge.tsx b/src/features/tickets/TicketBadge.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/features/tickets/TicketBadge.tsx
+@@ -0,0 +1,12 @@
++import { useState } from "react";
++
++export function TicketBadge({ count }: { count: number }) {
++  const [hovered, setHovered] = useState(false);
++  return (
++    <span onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} className="badge">
++      {count > 99 ? "99+" : count}
++      {hovered && <span className="tooltip">{count} open tickets</span>}
++    </span>
++  );
++}
+diff --git a/src/features/tickets/TicketList.tsx b/src/features/tickets/TicketList.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/features/tickets/TicketList.tsx
+@@ -0,0 +1,52 @@
++import { useEffect, useState } from "react";
++import { TicketBadge } from "./TicketBadge";
++
++export function TicketList({ channel }: { channel: "email" | "chat" | "phone" }) {
++  const [tickets, setTickets] = useState<any[]>([]);
++
++  useEffect(() => {
++    fetch(`/api/tickets?channel=${channel}`)
++      .then((r) => r.json())
++      .then((d) => setTickets(d.results.map((t: any) => ({ id: t.ticket_id, prio: t.priority_level, at: new Date(t.created_ts * 1000), title: t.subject_line }))));
++  }, [channel]);
++
++  const open = tickets.filter((t) => {
++    const ageMin = (Date.now() - t.at.getTime()) / 60000;
++    if (channel === "email") return ageMin < 30;
++    if (channel === "chat") return ageMin < 120;
++    return ageMin < 15;
++  });
++
++  return (
++    <section>
++      <h2>
++        Tickets <TicketBadge count={open.length} />
++      </h2>
++      <ul>
++        {open.map((t) => (
++          <li key={t.id} className={t.prio >= 3 || (channel === "chat" && t.prio >= 2) ? "urgent" : "normal"}>
++            {t.title}
++            <time>{t.at.toLocaleTimeString()}</time>
++          </li>
++        ))}
++      </ul>
++    </section>
++  );
++}
++
++export function TicketSummary({ channel }: { channel: "email" | "chat" | "phone" }) {
++  const [n, setN] = useState(0);
++  useEffect(() => {
++    fetch(`/api/tickets?channel=${channel}`)
++      .then((r) => r.json())
++      .then((d) => setN(d.results.filter((t: any) => t.priority_level >= 3 || (channel === "chat" && t.priority_level >= 2)).length));
++  }, [channel]);
++  return <p>{n} urgent tickets</p>;
++}

@@ -1,0 +1,82 @@
+[
+ {
+  "query": "src/features/checkout/CheckoutSummary.tsx is 400 lines now \u2014 it fetches the cart, maps the API response, does tax per country and renders everything. can you break it up properly so it's not a nightmare to touch",
+  "should_trigger": true
+ },
+ {
+  "query": "where should the 'is this booking cancellable' logic live? right now it's an inline condition in BookingCard.tsx jsx: booking.status !== 'past' && booking.provider === 'airline' && hoursLeft > 24",
+  "should_trigger": true
+ },
+ {
+  "query": "we have `if (tenant === 'acme') ... else if (tenant === 'globex')` in like 6 different react components and hooks. adding a new tenant means touching all of them. how do i fix this",
+  "should_trigger": true
+ },
+ {
+  "query": "Before I approve PR #412 can you look at the diff (git diff main...HEAD -- src/features/orders) and tell me if the components are doing too much / mixing data fetching with UI",
+  "should_trigger": true
+ },
+ {
+  "query": "I'm starting a new 'staff rota' screen in our react app: GET /api/shifts returns snake_case json with epoch timestamps, we need overlap detection and a weekly hours total. how should I structure the files before I start writing",
+  "should_trigger": true
+ },
+ {
+  "query": "the backend renamed `price_cents` to `amount_minor` and I had to change 9 files across components. how do I make sure a backend field rename only touches one file next time? react + tanstack query",
+  "should_trigger": true
+ },
+ {
+  "query": "useOrderForm.ts has grown to 300 lines with validation rules, discount math, api calls and useState all mixed. split it?",
+  "should_trigger": true
+ },
+ {
+  "query": "how do I make the overdue calculation in InvoiceTable.tsx testable without rendering the component? it uses Date.now() inside the map",
+  "should_trigger": true
+ },
+ {
+  "query": "apply presentation-domain-data layering to our payments page react components",
+  "should_trigger": true
+ },
+ {
+  "query": "can you refactor src/components/ProductGrid.tsx \u2014 the component does too much",
+  "should_trigger": true
+ },
+ {
+  "query": "convert ProductGrid.tsx from a class component to a function component with hooks, keep behaviour identical",
+  "should_trigger": false
+ },
+ {
+  "query": "my useEffect runs twice in dev with React 19 strict mode and fires the analytics call twice, how do I stop the double call?",
+  "should_trigger": false
+ },
+ {
+  "query": "rename the prop `isOpen` to `open` across all components in src/components/ui and update the call sites",
+  "should_trigger": false
+ },
+ {
+  "query": "set up a new Express + Prisma backend with controllers, services and repositories layers for the orders API",
+  "should_trigger": false
+ },
+ {
+  "query": "the grid of cards on the dashboard breaks on tablets, cards overflow at around 900px wide. make it responsive without breakpoints",
+  "should_trigger": false
+ },
+ {
+  "query": "review this PR for security issues \u2014 it adds a login form that posts to /auth/login and stores the token",
+  "should_trigger": false
+ },
+ {
+  "query": "write vitest tests for formatCurrency in src/lib/format.ts covering JPY, KWD and negative amounts",
+  "should_trigger": false
+ },
+ {
+  "query": "OrdersTable re-renders 40 times when I type in the search box, how do I find out why and fix it",
+  "should_trigger": false
+ },
+ {
+  "query": "migrate our data fetching from useEffect+fetch to TanStack Query v5 across the app \u2014 just swap the mechanism, same files",
+  "should_trigger": false
+ },
+ {
+  "query": "set up a feature-sliced folder structure for a brand new Vue 3 + Pinia project",
+  "should_trigger": false
+ }
+]

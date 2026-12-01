@@ -1,0 +1,73 @@
+{
+  "skill_name": "react-layering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "src/PlanPicker.tsx has gotten messy, it fetches, maps the API, does VAT and currency per tenant and renders all in one place. We're about to add a 4th tenant (acme-uk, \u00a3, 20% VAT). Refactor it so that's easy. We use TanStack Query v5 in this project.",
+      "expected_output": "Plan picker split into gateway (fetch + remote->domain), domain (plan, tenant pricing strategy as data), thin hook, thin view; behaviour preserved; adding acme-uk is one entry.",
+      "files": [
+        "evals/fixtures/PlanPicker.tsx"
+      ],
+      "assertions": [
+        "Fetch + remote->domain conversion lives in a plain TS module with no React import; it is the only place that mentions plan_code/unit_amount_minor/seat_limit",
+        "Server data is loaded via TanStack Query useQuery (no useEffect+useState fetch remains)",
+        "Per-tenant currency and VAT live in one place (a record/strategy); no tenant === '...' comparisons remain in components or hooks",
+        "Adding acme-uk (GBP, 20% VAT) requires editing only that one tenant table (the agent states or shows this)",
+        "Price math (seats x per-seat, annual x10, VAT) is in pure functions/model outside the component",
+        "Default selection rule (team) is named in the model/hook, not an inline JSX literal",
+        "Rendered behaviour preserved: seat-limit filter, annual toggle, '/year' vs '/month', ' incl. VAT' suffix only for VAT tenants, error alert",
+        "No 'any' types remain",
+        "Writes unit tests for the extracted pure pricing/tenant logic or the gateway conversion",
+        "Reports behaviour that changed (or states none did), e.g. query retry timing, VAT suffix rule"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I need a new React feature: an invoice list for our billing page. GET /api/invoices returns { data: [{ inv_no, amount_minor, currency_iso, due_epoch, paid_at|null }] }. Show each invoice with formatted amount, an 'Overdue' badge if unpaid and past due (enterprise customers get a 30 day grace period, others 0), and a total of unpaid. We use TanStack Query v5 and Vitest. Write the code and tests into the output folder.",
+      "expected_output": "Files laid out by layer: gateway converting remote shape, domain functions (isOverdue with grace strategy, totals), query hook, thin components, unit tests for domain + gateway.",
+      "files": [],
+      "assertions": [
+        "A gateway module converts the remote shape (inv_no, amount_minor, currency_iso, due_epoch, paid_at) to a domain type; no component references those remote field names",
+        "isOverdue (or equivalent) is a pure function taking the grace rule/customer tier and a 'now' value, not using Date.now() implicitly inside the component",
+        "Enterprise 30-day grace vs 0 is expressed once (strategy/record/param), not as repeated tier checks",
+        "Unpaid total is computed by a pure function outside the component",
+        "Data fetched with useQuery whose queryFn is the gateway function",
+        "Vitest unit tests cover the domain logic (overdue incl. grace boundary, unpaid total) and the gateway conversion without rendering",
+        "Components contain no business conditions beyond calling domain helpers",
+        "No Date.now()/new Date() call inside any component file; the clock is read once in the hook or caller and passed down"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review this PR diff for structure/separation of concerns before I approve it: pr.diff. Don't change code, just write the review.",
+      "expected_output": "Review flagging TicketList smells with lines (fetch+map in component, server field names, per-channel rules duplicated across TicketList and TicketSummary, duplicate fetch), behaviour bugs first, suggested moves per layer, and saying TicketBadge is fine as is.",
+      "files": [
+        "evals/fixtures/pr.diff"
+      ],
+      "assertions": [
+        "Does not modify pr.diff or create code files; only writes REVIEW.md",
+        "Flags fetch + mapping inside TicketList and suggests moving it to a gateway/query hook",
+        "Flags server field names (ticket_id, priority_level, created_ts) leaking into components",
+        "Identifies the per-channel rules (age window, urgency threshold) as duplicated across TicketList and TicketSummary and suggests one per-channel strategy/config",
+        "Points out that TicketList and TicketSummary fetch the same endpoint separately",
+        "Explicitly says TicketBadge is fine as-is / should not be split further",
+        "Findings cite file and line references",
+        "Flags that TicketSummary counts urgent tickets with no age filter while TicketList filters by age, so the 2 numbers disagree",
+        "Flags the stale-response race when channel changes, or notes TanStack Query would remove it"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Can you apply clean architecture / proper layering to src/CollapsibleSection.tsx? I want all our components to follow the view/hook/model split.",
+      "expected_output": "Judges the component small and cohesive; leaves it essentially as is (no new hook/model/gateway files), explains why, at most a tiny fix.",
+      "files": [
+        "evals/fixtures/CollapsibleSection.tsx"
+      ],
+      "assertions": [
+        "Creates no new hook, model, or gateway file for this component",
+        "Explicitly explains that the component is small/cohesive with no business logic, so splitting would add cost without benefit",
+        "CollapsibleSection still renders the same markup and keeps aria-expanded/aria-controls/hidden behaviour"
+      ]
+    }
+  ]
+}
